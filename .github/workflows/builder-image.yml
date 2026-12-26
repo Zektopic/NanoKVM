@@ -17,6 +17,9 @@ on:
       - docker/**
       - .github/workflows/builder-image.yml
 
+permissions:
+  contents: read
+
 concurrency:
   group: builder-image
   cancel-in-progress: false
