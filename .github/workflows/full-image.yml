@@ -383,8 +383,16 @@ jobs:
               -v "$PWD/nanokvm":/home/build/NanoKVM \
               -v "$HOME/.cache/nanokvm-ci/go-mod":/home/build/go/pkg/mod \
               -v "$HOME/.cache/nanokvm-ci/go-build":/home/build/.cache/go-build \
-              --rm "$IMAGE_REF" \
-              /bin/bash -c '/home/build/NanoKVM/scripts/build-in-container.sh'
+              --rm --entrypoint /bin/sh "$IMAGE_REF" \
+              -c '
+                if [ "$(stat -c %u:%g /home/build/MaixCDK/components)" != "$UID:$GID" ]; then
+                  for d in /home/build /home/build/.cache /home/build/go /home/build/go/pkg; do
+                    [ -e "$d" ] && chown "$UID:$GID" "$d"
+                  done
+                  chown -R "$UID:$GID" /home/build/MaixCDK
+                fi
+                exec /entrypoint /bin/bash -c /home/build/NanoKVM/scripts/build-in-container.sh
+              '
           }
           # Restored CMake trees are incremental state, not sources; if they
           # are somehow inconsistent, drop them and rebuild from scratch once.
