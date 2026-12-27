@@ -389,6 +389,7 @@ jobs:
                   for d in /home/build /home/build/.cache /home/build/go /home/build/go/pkg /home/build/MaixCDK /home/build/MaixCDK/components; do
                     [ -e "$d" ] && chown "$UID:$GID" "$d"
                   done
+                  [ -d /home/build/MaixCDK/dl ] && find /home/build/MaixCDK/dl -maxdepth 2 \( -type d -o -name '*.json' \) -exec chown "$UID:$GID" {} +
                   for p in \
                     /home/build/MaixCDK/components/kvm \
                     /home/build/MaixCDK/components/kvm_mmf \
